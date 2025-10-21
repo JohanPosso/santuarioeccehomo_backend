@@ -113,6 +113,20 @@ function allRoutes(app) {
   );
   router.delete("/delete-evento/:id", EventosController.deleteEvento);
 
+  // 🟢 GALERÍA - CRUD
+  router.post(
+    "/crear-galeria",
+    uploadFileMiddleware.single("image"),
+    GaleriaController.createGaleria
+  );
+  router.get("/find-galeria/:id", GaleriaController.getGaleriaById);
+  router.put(
+    "/update-galeria/:id",
+    uploadFileMiddleware.single("image"),
+    GaleriaController.updateGaleria
+  );
+  router.delete("/delete-galeria/:id", GaleriaController.deleteGaleria);
+
   app.use(router);
 }
 

@@ -6,9 +6,22 @@ const Galeria = sequelize.define("Galeria", {
     autoIncrement: true,
     primaryKey: true,
   },
+  titulo: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  descripcion: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
   imagen: {
     type: DataTypes.STRING,
     allowNull: true,
+  },
+  tipo: {
+    type: DataTypes.ENUM('imagen', 'video'),
+    allowNull: false,
+    defaultValue: 'imagen',
   },
 });
 
