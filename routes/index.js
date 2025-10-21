@@ -8,6 +8,9 @@ const sendMail = require("../controllers/sendEmail.controller");
 const loginController = require("../controllers/login.controller");
 const userController = require("../controllers/user.controller");
 const roleController = require("../controllers/role.controller");
+const PersonalController = require("../controllers/personal.controller");
+const HorariosController = require("../controllers/horarios.controller");
+const EventosController = require("../controllers/eventos.controller");
 
 function allRoutes(app) {
   const router = express.Router();
@@ -71,6 +74,58 @@ function allRoutes(app) {
   // 🟢 Rutas DELETE
   router.delete("/delete-servicio/:id", Servicio.deleteServicio);
   router.delete("/deleteblog/:id", BlogController.deleteBlog);
+
+  // 🟢 PERSONAL - CRUD
+  router.post(
+    "/crear-personal",
+    uploadFileMiddleware.single("foto"),
+    PersonalController.createPersonal
+  );
+  router.get("/find-personal", PersonalController.getPersonal);
+  router.get("/find-all-personal", PersonalController.getAllPersonal);
+  router.put(
+    "/update-personal/:id",
+    uploadFileMiddleware.single("foto"),
+    PersonalController.updatePersonal
+  );
+  router.delete("/delete-personal/:id", PersonalController.deletePersonal);
+
+  // 🟢 HORARIOS - CRUD
+  router.post("/crear-horario", HorariosController.createHorario);
+  router.get("/find-horarios", HorariosController.getHorarios);
+  router.get("/find-horarios/:tipo", HorariosController.getHorariosByTipo);
+  router.put("/update-horario/:id", HorariosController.updateHorario);
+  router.delete("/delete-horario/:id", HorariosController.deleteHorario);
+
+  // 🟢 EVENTOS CALENDARIO - CRUD
+  router.post(
+    "/crear-evento",
+    uploadFileMiddleware.single("imagen"),
+    EventosController.createEvento
+  );
+  router.get("/find-eventos", EventosController.getEventos);
+  router.get("/find-eventos/:year/:month", EventosController.getEventosByMes);
+  router.get("/find-evento/:id", EventosController.getEventoById);
+  router.put(
+    "/update-evento/:id",
+    uploadFileMiddleware.single("imagen"),
+    EventosController.updateEvento
+  );
+  router.delete("/delete-evento/:id", EventosController.deleteEvento);
+
+  // 🟢 GALERÍA - CRUD
+  router.post(
+    "/crear-galeria",
+    uploadFileMiddleware.single("image"),
+    GaleriaController.createGaleria
+  );
+  router.get("/find-galeria/:id", GaleriaController.getGaleriaById);
+  router.put(
+    "/update-galeria/:id",
+    uploadFileMiddleware.single("image"),
+    GaleriaController.updateGaleria
+  );
+  router.delete("/delete-galeria/:id", GaleriaController.deleteGaleria);
 
   app.use(router);
 }
