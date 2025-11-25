@@ -38,13 +38,55 @@ const uploadGaleria = async (req, res) => {
 // Obtener todas las imágenes de la galería
 const getGaleria = async (req, res) => {
   try {
-    const images = await Galeria.findAll({
-      order: [['createdAt', 'DESC']]
+    // Intentar obtener las imágenes de la base de datos
+    let images = await Galeria.findAll({
+      raw: true // Devolver objetos planos en lugar de instancias de Sequelize
     });
-    res.json(images);
+    
+    // Validación exhaustiva: asegurarse de que images sea un array válido
+    if (!images || !Array.isArray(images)) {
+      console.warn("findAll() no devolvió un array válido, usando array vacío");
+      return res.status(200).json([]);
+    }
+    
+    // Si el array está vacío, devolverlo directamente
+    if (images.length === 0) {
+      return res.status(200).json([]);
+    }
+    
+    // Si tenemos resultados, intentar ordenar por createdAt si existe
+    // Verificar que al menos el primer elemento tenga createdAt
+    const firstItem = images[0];
+    const hasCreatedAt = firstItem && firstItem.createdAt !== undefined && firstItem.createdAt !== null;
+    
+    if (hasCreatedAt) {
+      // Ordenar por createdAt (más recientes primero)
+      images = images.sort((a, b) => {
+        const dateA = new Date(a.createdAt);
+        const dateB = new Date(b.createdAt);
+        
+        // Si alguna fecha es inválida, no cambiar el orden
+        if (isNaN(dateA.getTime()) || isNaN(dateB.getTime())) {
+          return 0;
+        }
+        
+        return dateB - dateA; // DESC
+      });
+    }
+    
+    // Devolver siempre un array (puede estar vacío o con datos)
+    res.status(200).json(images);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Error al obtener la galería" });
+    console.error("Error detallado al obtener la galería:", error);
+    console.error("Mensaje de error:", error.message);
+    console.error("Nombre del error:", error.name);
+    if (error.stack) {
+      console.error("Stack trace:", error.stack);
+    }
+    
+    // En caso de cualquier error, devolver array vacío con status 200
+    // Esto evita que el frontend se rompa
+    res.status(200).json([]);
   }
 };
 

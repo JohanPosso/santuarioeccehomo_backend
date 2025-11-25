@@ -1,5 +1,6 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../database/db");
+
 const Galeria = sequelize.define("Galeria", {
   id: {
     type: DataTypes.INTEGER,
@@ -19,9 +20,12 @@ const Galeria = sequelize.define("Galeria", {
     allowNull: true,
   },
   tipo: {
-    type: DataTypes.ENUM('imagen', 'video'),
+    type: DataTypes.STRING,
     allowNull: false,
     defaultValue: 'imagen',
+    validate: {
+      isIn: [['imagen', 'video']]
+    }
   },
 });
 
